@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лечебный массаж в Железногорске — ул. Ленина, 63</title>
+  <style>
+    :root {
+      --bg: #f7f5f0; --card: #ffffff; --green-dark: #2c3a2b;
+      --green: #5b7158; --green-light: #e8efe6; --text: #2d332c; --muted: #6c756a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #eef2eb 0%, #f7f5f0 100%); padding: 40px 16px 30px; text-align: center; border-bottom: 1px solid #e2e6df; }
+    h1 { font-family: Georgia, serif; font-size: 2.2rem; color: var(--green-dark); margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 1rem; max-width: 600px; margin: 0 auto 10px; }
+    .location { font-size: 0.95rem; color: var(--green); font-weight: 600; }
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 4px 18px rgba(44, 58, 43, 0.06); border: 1px solid #e7ebe4; }
+    h2 { font-family: Georgia, serif; color: var(--green-dark); font-size: 1.4rem; margin-bottom: 14px; }
+    .price-list { list-style: none; }
+    .price-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #dfe4dc; gap: 10px; }
+    .price-item:last-child { border-bottom: none; }
+    .service-name { font-weight: 600; }
+    .service-meta { font-size: 0.85rem; color: var(--muted); }
+    .service-price { font-weight: 700; color: var(--green-dark); white-space: nowrap; }
+    .benefits { list-style: none; margin-top: 6px; }
+    .benefits li { padding: 6px 0 6px 24px; position: relative; color: #3d463c; }
+    .benefits li::before { content: '🌿'; position: absolute; left: 0; }
+    .terms-box { margin-top: 18px; background: var(--green-light); padding: 12px 14px; border-radius: 12px; font-size: 0.9rem; color: var(--green-dark); }
+    .route-img { width: 100%; border-radius: 12px; margin-top: 10px; border: 1px solid #e2e6df; display: block; }
+    form .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #cfd8cc; font-size: 1rem; background: #fff; }
+    select:focus, input:focus, textarea:focus { outline: 2px solid var(--green); border-color: transparent; }
+    .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; margin-top: 6px; }
+    .slot-btn { padding: 8px 4px; border: 1px solid #cfd8cc; background: #fff; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--green-dark); }
+    .slot-btn.selected { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-submit { width: 100%; padding: 14px; background: var(--green-dark); color: #fff; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .msg { margin-top: 12px; padding: 14px; border-radius: 10px; font-size: 0.95rem; }
+    .msg.success { background: #e3f3e4; color: #1f5c27; }
+    .msg.error { background: #fde8e8; color: #9b1c1c; }
+    .tg-btn { display: inline-block; margin-top: 10px; padding: 11px 16px; background: #229ed9; color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; }
+    .success-route { width: 100%; border-radius: 10px; margin-top: 10px; border: 1px solid #cfe0cd; display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Лечебный массаж</h1>
+    <p class="subtitle">Восстановление, снятие напряжения и забота о здоровье. Профессиональный подход к каждому клиенту.</p>
+    <div class="location">📍 г. Железногорск, ул. Ленина, 63 • Пн–Сб с 09:00 до 17:00</div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h2>Прайс-лист</h2>
+        <ul class="price-list" id="priceList"></ul>
+        <h2 style="margin-top: 22px;">Что даёт массаж</h2>
+        <ul class="benefits">
+          <li>Снимает мышечное напряжение и усталость</li>
+          <li>Уменьшает боль и скованность в спине и шее</li>
+          <li>Улучшает кровообращение и тонус мышц</li>
+          <li>Помогает восстановиться после нагрузок</li>
+          <li>Способствует общему расслаблению</li>
+          <li>Дарит глубокое расслабление и лёгкость во всём теле</li>
+        </ul>
+        <div class="terms-box">
+          <strong>Адрес кабинета:</strong> г. Железногорск, Курская область, ул. Ленина, 63.<br>
+          <strong>Условия:</strong> приём строго по предварительной записи. Работаем Пн–Сб с 09:00 до 17:00.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Онлайн-запись</h2>
+        <form id="bookingForm">
+          <div class="field">
+            <label for="service">Услуга</label>
+            <select id="service" required></select>
+          </div>
+          <div class="field">
+            <label for="date">Дата (Пн–Сб)</label>
+            <input type="date" id="date" required>
+          </div>
+          <div class="field">
+            <label>Свободное время (09:00–17:00)</label>
+            <div class="slots" id="slotsContainer"><span style="color:var(--muted);font-size:0.9rem;">Выберите услугу и дату</span></div>
+            <input type="hidden" id="selectedTime" required>
+          </div>
+          <div class="field">
+            <label for="clientName">Ваше имя</label>
+            <input type="text" id="clientName" placeholder="Иван Иванов" required>
+          </div>
+          <div class="field">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" placeholder="+7 (900) 000-00-00" required>
+          </div>
+          <div class="field">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" rows="2" placeholder="Необязательно"></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Записаться на массаж</button>
+          <div id="formMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <h2>Адрес и как добраться</h2>
+      <p><strong>📍 г. Железногорск, Курская область, ул. Ленина, 63</strong></p>
+      <p style="color:var(--muted); font-size:0.92rem;">Фото прохода и ориентиры:</p>
+      <img src="/route.jpg" alt="Как добраться: ул. Ленина, 63" class="route-img"
+           onerror="this.onerror=null;this.src='/route.svg';">
+    </div>
+  </div>
+
+  <script>
+    let servicesData = [];
+    let selectedTime = '';
+    let currentAddress = 'г. Железногорск, Курская область, ул. Ленина, 63';
+
+    const serviceSelect = document.getElementById('service');
+    const dateInput = document.getElementById('date');
+    const slotsContainer = document.getElementById('slotsContainer');
+    const selectedTimeInput = document.getElementById('selectedTime');
+    const formMsg = document.getElementById('formMsg');
+
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+
+    async function init() {
+      const res = await fetch('/api/services');
+      const data = await res.json();
+      servicesData = data.services;
+      if (data.address) currentAddress = data.address;
+
+      document.getElementById('priceList').innerHTML = servicesData.map(s => `
+        <li class="price-item">
+          <div>
+            <div class="service-name">${s.name}</div>
+            <div class="service-meta">${s.duration} мин</div>
+          </div>
+          <div class="service-price">${s.individual ? 'Индивидуально' : s.price + ' ₽'}</div>
+        </li>
+      `).join('');
+
+      serviceSelect.innerHTML = servicesData.map(s =>
+        `<option value="${s.id}">${s.name} — ${s.duration} мин (${s.individual ? 'индивидуально' : s.price + ' ₽'})</option>`
+      ).join('');
+
+      loadSlots();
+    }
+
+    async function loadSlots() {
+      selectedTime = '';
+      selectedTimeInput.value = '';
+      const service = servicesData.find(s => s.id === Number(serviceSelect.value));
+      const date = dateInput.value;
+      if (!service || !date) return;
+
+      const res = await fetch(`/api/slots?date=${date}&duration=${service.duration}`);
+      const data = await res.json();
+
+      if (!data.slots || data.slots.length === 0) {
+        slotsContainer.innerHTML = `<span style="color:#9b1c1c;font-size:0.9rem;">${data.message || 'Свободного времени нет. Выберите другую дату.'}</span>`;
+        return;
+      }
+
+      slotsContainer.innerHTML = data.slots.map(t =>
+        `<button type="button" class="slot-btn" data-time="${t}">${t}</button>`
+      ).join('');
+
+      slotsContainer.querySelectorAll('.slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slotsContainer.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedTime = btn.dataset.time;
+          selectedTimeInput.value = selectedTime;
+        });
+      });
+    }
+
+    serviceSelect.addEventListener('change', loadSlots);
+    dateInput.addEventListener('change', loadSlots);
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formMsg.innerHTML = '';
+      if (!selectedTime) {
+        formMsg.innerHTML = '<div class="msg error">Выберите время из доступных слотов.</div>';
+        return;
+      }
+      const payload = {
+        serviceId: Number(serviceSelect.value),
+        date: dateInput.value,
+        time: selectedTime,
+        clientName: document.getElementById('clientName').value,
+        phone: document.getElementById('phone').value,
+        comment: document.getElementById('comment').value
+      };
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        formMsg.innerHTML = `<div class="msg error">${data.error || 'Ошибка записи'}</div>`;
+      } else {
+        const tgBlock = data.telegramConnectUrl
+          ? `<br><a class="tg-btn" href="${data.telegramConnectUrl}" target="_blank" rel="noopener">📲 Получить уведомление и фото как добраться в Telegram</a>`
+          : '';
+        formMsg.innerHTML = `<div class="msg success">
+          ✅ <strong>Вы записаны!</strong><br>
+          <strong>${data.booking.serviceName}</strong><br>
+          ${data.booking.date} в ${data.booking.time} (${data.booking.duration} мин)<br>
+          📍 Адрес: <strong>${data.address || currentAddress}</strong><br>
+          ${tgBlock}
+          <img src="/route.jpg" alt="Как добраться" class="success-route" onerror="this.onerror=null;this.src='/route.svg';">
+          <div style="margin-top:8px;font-size:0.88rem;">Массажист свяжется с вами по телефону для подтверждения.</div>
+        </div>`;
+        e.target.reset();
+        dateInput.value = today;
+        loadSlots();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
