@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "mxpbudpb6aa9",
+    "serviceId": 1,
+    "serviceName": "Шейно-воротниковая зона",
+    "duration": 30,
+    "price": 700,
+    "individualPrice": false,
+    "date": "2026-12-16",
+    "time": "10:00",
+    "clientName": "Петр Сергеевич",
+    "phone": "89775480052",
+    "comment": "",
+    "status": "new",
+    "telegramChatId": null,
+    "createdAt": "2026-12-15T23:22:54.815Z"
+  }
+]
