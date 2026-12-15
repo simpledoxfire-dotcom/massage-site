@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Отчёт массажиста — ул. Ленина, 63</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f3; color: #263025; margin: 0; padding: 16px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { font-family: Georgia, serif; margin-bottom: 6px; color: #2c3a2b; font-size: 1.5rem; }
+    .addr { color: #5b7158; font-weight: 600; margin-bottom: 14px; font-size: 0.92rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; background: #fff; padding: 14px; border-radius: 12px; }
+    input[type="date"], input[type="password"], button { padding: 8px 12px; border-radius: 8px; border: 1px solid #cdd6ca; font-size: 0.92rem; }
+    button { background: #2c3a2b; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #5b7158; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #fff; padding: 14px; border-radius: 12px; }
+    .stat .label { font-size: 0.82rem; color: #6b7569; }
+    .stat .value { font-size: 1.5rem; font-weight: 700; color: #2c3a2b; }
+    .table-wrap { overflow-x: auto; background: #fff; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eef1ed; font-size: 0.9rem; }
+    th { background: #e8efe6; color: #2c3a2b; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+    .badge.new { background: #fff3cd; color: #856404; }
+    .badge.done { background: #d4edda; color: #155724; }
+    .badge.cancelled { background: #f8d7da; color: #721c24; }
+    .actions button { padding: 5px 8px; font-size: 0.78rem; margin-right: 4px; margin-bottom: 3px; }
+    .hidden { display: none; }
+    .tg-ok { color: #1f7a32; font-size: 0.8rem; font-weight: 600; }
+    .tg-no { color: #8a8f88; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>📋 Журнал записей массажиста</h1>
+    <div class="addr">📍 г. Железногорск, Курская область, ул. Ленина, 63</div>
+
+    <div id="loginBox" class="toolbar">
+      <label>Пароль администратора:</label>
+      <input type="password" id="passInput" placeholder="Введите пароль">
+      <button onclick="login()">Войти</button>
+    </div>
+
+    <div id="appBox" class="hidden">
+      <div class="toolbar">
+        <label>Дата:</label>
+        <input type="date" id="filterDate">
+        <button class="secondary" onclick="showAll()">Все записи</button>
+        <button class="secondary" onclick="showToday()">Сегодня</button>
+        <button onclick="exportCSV()">Экспорт CSV</button>
+        <button onclick="window.print()">Печать</button>
+        <button class="secondary" onclick="testTelegram()">Проверить Telegram</button>
+        <button class="secondary" onclick="setWebhook()">Настроить Webhook</button>
+      </div>
+
+      <div class="cards">
+        <div class="stat"><div class="label">Всего записей</div><div class="value" id="statTotal">0</div></div>
+        <div class="stat"><div class="label">Активных</div><div class="value" id="statActive">0</div></div>
+        <div class="stat"><div class="label">Выполнено</div><div class="value" id="statDone">0</div></div>
+        <div class="stat"><div class="label">Выручка (план)</div><div class="value" id="statRevenue">0 ₽</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th><th>Время</th><th>Услуга</th><th>Клиент</th>
+              <th>Телефон</th><th>Цена</th><th>TG клиента</th><th>Комментарий</th><th>Статус</th><th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentBookings = [];
+    const filterDate = document.getElementById('filterDate');
+    const today = new Date().toISOString().split('T')[0];
+    filterDate.value = today;
+
+    function getPass() { return localStorage.getItem('adminPass') || ''; }
+
+    function login() {
+      localStorage.setItem('adminPass', document.getElementById('passInput').value);
+      startApp();
+    }
+
+    async function api(url, options = {}) {
+      options.headers = Object.assign({}, options.headers, {
+        'x-admin-password': getPass(),
+        'Content-Type': 'application/json'
+      });
+      return fetch(url, options);
+    }
+
+    async function startApp() {
+      const res = await api('/api/admin/bookings?date=' + today);
+      if (res.status === 401) {
+        localStorage.removeItem('adminPass');
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('appBox').classList.add('hidden');
+        return;
+      }
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('appBox').classList.remove('hidden');
+      loadData(today);
+    }
+
+    async function loadData(dateParam = '') {
+      const url = dateParam ? `/api/admin/bookings?date=${dateParam}` : '/api/admin/bookings';
+      const res = await api(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentBookings = data.bookings;
+      render(data);
+    }
+
+    function render(data) {
+      document.getElementById('statTotal').textContent = data.summary.total;
+      document.getElementById('statActive').textContent = data.summary.activeCount - data.summary.doneCount;
+      document.getElementById('statDone').textContent = data.summary.doneCount;
+      document.getElementById('statRevenue').textContent = data.summary.estimatedRevenue.toLocaleString('ru-RU') + ' ₽';
+
+      const tbody = document.getElementById('tableBody');
+      if (data.bookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#777;">Записей нет</td></tr>';
+        return;
+      }
+
+      const statusMap = { new: 'Новая', done: 'Выполнена', cancelled: 'Отменена' };
+
+      tbody.innerHTML = data.bookings.map(b => `
+        <tr>
+          <td>${b.date}</td>
+          <td><strong>${b.time}</strong> (${b.duration} мин)</td>
+          <td>${b.serviceName}</td>
+          <td>${b.clientName}</td>
+          <td><a href="tel:${b.phone}">${b.phone}</a></td>
+          <td>${b.individualPrice ? 'Договорная' : b.price + ' ₽'}</td>
+          <td>${b.telegramChatId ? '<span class="tg-ok">✓ Подключён</span>' : '<span class="tg-no">не подключён</span>'}</td>
+          <td>${b.comment || '—'}</td>
+          <td><span class="badge ${b.status}">${statusMap[b.status]}</span></td>
+          <td class="actions">
+            ${b.status !== 'done' ? `<button onclick="setStatus('${b.id}','done')">✓</button>` : ''}
+            ${b.status !== 'cancelled' ? `<button style="background:#a94442" onclick="setStatus('${b.id}','cancelled')">✕</button>` : ''}
+            ${b.telegramChatId ? `<button style="background:#229ed9" onclick="resendRoute('${b.id}')">Фото в TG</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setStatus(id, status) {
+      await api(`/api/admin/bookings/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+      loadData(filterDate.value || '');
+    }
+
+    async function resendRoute(id) {
+      const res = await api(`/api/admin/bookings/${id}/resend-route`, { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Уведомление и фото отправлены клиенту в Telegram!' : 'Ошибка: ' + (data.error || 'не удалось'));
+    }
+
+    function showAll() { filterDate.value = ''; loadData(''); }
+    function showToday() { filterDate.value = today; loadData(today); }
+
+    async function testTelegram() {
+      const res = await api('/api/admin/test-telegram', { method: 'POST' });
+      const data = await res.json();
+      alert(data.ok ? 'Тестовое сообщение отправлено в Telegram!' : 'Ошибка: ' + JSON.stringify(data));
+    }
+
+    async function setWebhook() {
+      const res = await api('/api/admin/set-webhook', { method: 'POST', body: JSON.stringify({}) });
+      const data = await res.json();
+      alert(data.ok ? 'Webhook настроен: ' + data.webhookUrl : 'Ошибка: ' + JSON.stringify(data));
+    }
+
+    function exportCSV() {
+      if (currentBookings.length === 0) return alert('Нет данных');
+      const rows = [
+        ['Дата', 'Время', 'Длительность', 'Услуга', 'Клиент', 'Телефон', 'Цена', 'Статус', 'Комментарий', 'Адрес'],
+        ...currentBookings.map(b => [
+          b.date, b.time, b.duration + ' мин', b.serviceName,
+          b.clientName, b.phone, b.individualPrice ? 'Индивидуально' : b.price,
+          b.status, (b.comment || '').replace(/\n/g, ' '),
+          'г. Железногорск, ул. Ленина, 63'
+        ])
+      ];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `otchet-massazh-${today}.csv`;
+      link.click();
+    }
+
+    filterDate.addEventListener('change', () => loadData(filterDate.value));
+    if (getPass()) startApp();
+  </script>
+</body>
+</html>
