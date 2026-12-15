@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" width="100%" height="auto">
+  <rect width="900" height="650" fill="#eef2eb"/>
+  <rect x="30" y="30" width="840" height="590" rx="24" fill="#ffffff" stroke="#cfd8cc" stroke-width="3"/>
+  <text x="450" y="105" text-anchor="middle" font-family="Georgia, serif" font-size="38" fill="#2c3a2b" font-weight="bold">Как добраться</text>
+  <text x="450" y="155" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" fill="#5b7158" font-weight="600">г. Железногорск, ул. Ленина, 63</text>
+  <line x1="120" y1="460" x2="780" y2="460" stroke="#9fb09c" stroke-width="18" stroke-linecap="round"/>
+  <line x1="120" y1="460" x2="780" y2="460" stroke="#ffffff" stroke-width="4" stroke-dasharray="24 18"/>
+  <text x="450" y="505" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" fill="#5c665a">ул. Ленина</text>
+  <circle cx="530" cy="460" r="16" fill="#2c3a2b"/>
+  <rect x="470" y="285" width="130" height="115" rx="14" fill="#2c3a2b"/>
+  <text x="535" y="335" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="24" fill="#ffffff" font-weight="700">КАБИНЕТ</text>
+  <text x="535" y="368" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" fill="#dbe7d8">№ 63</text>
+  <polygon points="535,455 510,415 560,415" fill="#2c3a2b"/>
+  <text x="450" y="575" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="19" fill="#6c756a">Здесь будет ваше фото маршрута (файл public/route.jpg)</text>
+</svg>
